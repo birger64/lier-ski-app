@@ -9,7 +9,24 @@ import { s } from './ui';
 
 type Props = { areaId: number; stages: Stage[]; logs?: Log[]; failed?: boolean };
 
+const previewLimit = 3;
+
+function Toggle({ label, expanded, onPress }: { label: string; expanded: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ expanded }}
+      onPress={onPress}
+      style={[s.button, styles.line]}
+    >
+      <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} color={colors.accent} size={18} accessible={false} />
+      <Text style={s.action}>{label}</Text>
+    </Pressable>
+  );
+}
+
 export function TrailStatusList({ areaId, stages, logs, failed }: Props) {
+  const [showAll, setShowAll] = useState(false);
   const [today, setToday] = useState(() => osloToday());
   useEffect(() => {
     const update = () => setToday(osloToday());
@@ -26,14 +43,13 @@ export function TrailStatusList({ areaId, stages, logs, failed }: Props) {
     const log = byStage.get(stage.stageId);
     return { stage, log, status: trailStatus(log, today) };
   });
-  const prepared = rows.filter((row) => row.status.today);
-  const remaining = rows.filter((row) => !row.status.today);
+  const remaining = rows.filter((row) => row.status.group === 'other');
 
-  function group(items: typeof rows, title?: string) {
+  function group(items: typeof rows, title: string) {
     if (!items.length) return null;
     return (
       <>
-        {title && <Text accessibilityRole="header" style={styles.heading}>{title}</Text>}
+        <Text accessibilityRole="header" style={styles.heading}>{title}</Text>
         {items.map(({ stage, log, status }) => (
           <Link key={stage.stageId} href={`/area/${areaId}/${stage.stageId}`} asChild>
             <Pressable
@@ -66,6 +82,17 @@ export function TrailStatusList({ areaId, stages, logs, failed }: Props) {
   if (!rows.length || (!logs && !failed)) return null;
   return (
     <>
+      {group(rows.filter((row) => row.status.group === 'planned'), 'Prepareres i dag')}
+      {group(rows.filter((row) => row.status.group === 'today'), 'Preparert i dag')}
+      {group(rows.filter((row) => row.status.group === 'yesterday'), 'Preparert i går')}
+      {group(showAll ? remaining : remaining.slice(0, previewLimit), 'Øvrige strekninger')}
+      {remaining.length > previewLimit && (
+        <Toggle
+          label={showAll ? 'Vis færre' : `Vis alle ${remaining.length} øvrige strekninger`}
+          expanded={showAll}
+          onPress={() => setShowAll(!showAll)}
+        />
+      )}
       {logs && (
         <View style={styles.line}>
           {Object.values(prepLegend).map(({ color, label }) => (
@@ -76,8 +103,6 @@ export function TrailStatusList({ areaId, stages, logs, failed }: Props) {
           ))}
         </View>
       )}
-      {group(prepared, 'Preparert i dag')}
-      {group(remaining, prepared.length ? 'Øvrige strekninger' : undefined)}
     </>
   );
 }

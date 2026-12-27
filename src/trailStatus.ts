@@ -29,9 +29,16 @@ function category(days: number, rating?: number): keyof typeof prepLegend {
   return 'week';
 }
 
+function prepGroup(planned: boolean, days: number) {
+  if (planned) return 'planned';
+  if (days === 0) return 'today';
+  if (days === 1) return 'yesterday';
+  return 'other';
+}
+
 export function trailStatus(log: Log | undefined, today: string) {
   if (!log || log.logId === 0) {
-    return { today: false, category: 'unknown' as const, rating: undefined, text: 'Ingen status registrert' };
+    return { group: 'other' as const, category: 'unknown' as const, rating: undefined, text: 'Ingen status registrert' };
   }
   const value = log.conditionId;
   const rating = value != null && Number.isInteger(value) && value >= 0 && value <= 5 ? value : undefined;
@@ -39,12 +46,15 @@ export function trailStatus(log: Log | undefined, today: string) {
   const date = day > '2000-01-01' ? Date.parse(day) : NaN;
   // Subtract calendar dates so daylight saving changes never shift a threshold.
   const days = (Date.parse(today) - date) / 86400000;
+  const planned = log.nextPrepDate?.slice(0, 10) === today;
   const parts = [];
+  if (planned) parts.push('Planlagt i dag');
   if (rating === 0) parts.push('Ikke skiføre');
   else if (!log.isOpen) parts.push('Stengt');
   else if (rating == null) parts.push('Åpen');
   if (days === 0) parts.push('Preparert i dag');
+  else if (days === 1) parts.push('Preparert i går');
   else if (days > 0) parts.push('Sist preparert ' + norwegianDate.format(date));
   else if (rating !== 0) parts.push('Prepareringsdato mangler');
-  return { today: days === 0, category: category(days, rating), rating, text: parts.join(' · ') };
+  return { group: prepGroup(planned, days), category: category(days, rating), rating, text: parts.join(' · ') };
 }

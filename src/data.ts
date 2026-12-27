@@ -24,6 +24,7 @@ export type Log = {
   stageId: number;
   isOpen: boolean;
   prepDate: string;
+  nextPrepDate?: string | null;
   description: string;
   lastUpdated: string;
 };
