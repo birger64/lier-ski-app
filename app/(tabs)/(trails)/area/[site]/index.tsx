@@ -12,7 +12,7 @@ function Area({ area }: { area: Site }) {
   const stages = areaStages(catalogue.data ?? [], area);
   const [count, setCount] = useState(1);
   return (
-    <Page>
+    <Page refresh={[logs.retry, news.retry, catalogue.retry]}>
       <Stack.Screen options={{ title: area.name }} />
       <Heading>Løypestatus</Heading>
       <Freshness resource={logs} />
@@ -31,14 +31,6 @@ function Area({ area }: { area: Site }) {
         <Action label="Vis eldre meldinger" onPress={() => setCount((n) => n + 5)} />
       )}
       <Freshness resource={news} />
-      <Action
-        label="Oppdater løypeområdet"
-        onPress={() => {
-          news.retry();
-          logs.retry();
-          catalogue.retry();
-        }}
-      />
     </Page>
   );
 }

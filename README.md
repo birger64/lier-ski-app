@@ -8,6 +8,8 @@ The three tabs show channel-enabled webcams, weather measurements and trail repo
 
 Channel membership, trail data and parsed GPX geometry are saved after successful requests. On connection failures the app labels saved data with its fetch time. Empty successful responses replace previous entries. Background map tiles require a network connection.
 
+When the app becomes active, mounted data sources refresh if their last successful fetch was at least ten minutes ago. Pull down at the top of a data page to refresh it immediately. The browser and screen reader users also get an “Oppdater” button. The full-screen camera gallery refreshes on activation and keeps horizontal paging.
+
 ## Development
 
 ```sh
@@ -25,6 +27,29 @@ npm run android
 ```
 
 For Android builds on this Mac, point `JAVA_HOME` to a JDK 17 installation and `ANDROID_HOME` to `$HOME/Library/Android/sdk`. The JDK 25 bundled with Android Studio failed with this project’s Gradle version.
+
+### Simulator and emulator
+
+Run one of these from the project root. Each command can start Metro. If Metro is already running for this project, add `--no-bundler` to reuse it.
+
+```sh
+# Xcode Simulator
+npm run ios -- --device "iPhone 17"
+
+# Android Studio emulator, with JDK 17 configured for a fresh build
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+npm run android -- --device Medium_Phone_API_37.0
+```
+
+For JS-only changes, an existing compatible Android debug APK can skip the Gradle build. With `ANDROID_HOME` set, run
+
+```sh
+npm run android -- --device Medium_Phone_API_37.0 --binary android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+List available devices with `xcrun simctl list devices available` or `"$ANDROID_HOME/emulator/emulator" -list-avds`. Once the development builds are installed, run `npm start` and press `i` or `a` to open them again.
+
+To check refresh behavior, pull down on Løypeområder and verify the “Hentet” time changes. Switch away and back within ten minutes and verify it stays unchanged. Return again after ten minutes since the fetch and verify it updates automatically.
 
 For the existing physical iPhone, select its device identifier explicitly if needed. Configure Apple Development signing in Xcode for this repository's new development bundle ID. Generated native projects and signing credentials are not copied from the prototype.
 

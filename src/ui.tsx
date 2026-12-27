@@ -1,5 +1,7 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import type { PropsWithChildren } from 'react';
+import { AccessibilityInfo, Platform, RefreshControl, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState, type PropsWithChildren } from 'react';
+import { useChannel } from './channel';
+import { PageRefresh, type Refresh } from './useResource';
 import { colors } from './theme';
 
 export const s = StyleSheet.create({
@@ -20,11 +22,53 @@ export const s = StyleSheet.create({
   action: { color: colors.accent, fontSize: 16, fontWeight: '600' },
   button: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
 });
-export function Page({ children }: PropsWithChildren) {
+export function Page({
+  children,
+  refresh = [],
+}: PropsWithChildren<{ refresh?: Refresh[] | false }>) {
+  const channel = useChannel();
+  // Rows and maps own their requests. Screen-level requests come from the route.
+  const [nested] = useState(() => new Set<Refresh>());
+  const [refreshing, setRefreshing] = useState(false);
+
+  const [screenReader, setScreenReader] = useState(false);
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    void AccessibilityInfo.isScreenReaderEnabled().then(setScreenReader);
+    const subscription = AccessibilityInfo.addEventListener('screenReaderChanged', setScreenReader);
+    return () => subscription.remove();
+  }, []);
+
+  async function onRefresh() {
+    if (!refresh || refreshing) return;
+    setRefreshing(true);
+    try {
+      await Promise.all([channel.retry, ...refresh, ...nested].map((reload) => reload()));
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
   return (
-    <ScrollView style={s.page} contentContainerStyle={s.content}>
-      {children}
-    </ScrollView>
+    <PageRefresh.Provider value={nested}>
+      <ScrollView
+        style={s.page}
+        contentContainerStyle={s.content}
+        refreshControl={refresh && Platform.OS !== 'web' ? (
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.accent}
+            colors={[colors.accent]}
+          />
+        ) : undefined}
+      >
+        {children}
+        {refresh && (Platform.OS === 'web' || screenReader) && (
+          <Action label={refreshing ? 'Oppdaterer …' : 'Oppdater'} onPress={onRefresh} />
+        )}
+      </ScrollView>
+    </PageRefresh.Provider>
   );
 }
 export function Heading({ children }: PropsWithChildren) {

@@ -117,7 +117,6 @@ export function Stations({ feature }: { feature: Feature }) {
         </Text>
       )}
       {(!channel.data || channel.cached) && <Freshness resource={channel} />}
-      {channel.data && <Action label="Oppdater" onPress={channel.retry} />}
     </Page>
   );
 }
@@ -125,7 +124,7 @@ function FullCamera({ site }: { site: Site }) {
   const resource = useCamera(site.id);
   return (
     <View style={[s.page, { padding: 12, gap: 8 }]}>
-      {!!resource.data?.length && <CameraGallery name={site.name} photos={resource.data.slice(0, 10)} />}
+      {!!resource.data?.length && <CameraGallery key={resource.data.length} name={site.name} photos={resource.data.slice(0, 10)} />}
       {resource.data?.length === 0 && <Text style={s.body}>Ingen kamerabilder.</Text>}
       {(!resource.data || resource.cached) && <Freshness resource={resource} />}
     </View>
@@ -214,7 +213,7 @@ const gallery = StyleSheet.create({
 function History({ site }: { site: Site }) {
   const resource = useWeather(site.id);
   return (
-    <Page>
+    <Page refresh={[resource.retry]}>
       {resource.data && <WeatherChart readings={resource.data} />}
       <Freshness resource={resource} />
       <SponsorBanner placement="weather-banner" />

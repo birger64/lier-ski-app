@@ -19,13 +19,13 @@ function StageDetail({ area, stage }: { area: Site; stage: string }) {
     (detail && (String(detail.id) !== stage || detail.siteId !== area.prepSiteId))
   ) {
     return (
-      <Page>
+      <Page refresh={[resource.retry, logs.retry]}>
         <Text style={s.body}>Denne løypa er ikke tilgjengelig i området.</Text>
       </Page>
     );
   }
   return (
-    <Page>
+    <Page refresh={[resource.retry, logs.retry]}>
       <Stack.Screen options={{ title: area.name }} />
       {detail && (
         <>
