@@ -1,0 +1,23 @@
+// Lier-ski has one intentional light appearance, independent of the system theme.
+export const colors = {
+  primary: '#173E63',
+  accent: '#236FA1',
+  background: '#F4F7FA',
+  surface: '#FFFFFF',
+  text: '#203242',
+  muted: '#586B7B',
+  border: '#D8E2EC',
+  subtle: '#E5EDF5',
+  onPrimary: '#FFFFFF',
+  headerMuted: '#C6DCEC',
+  fresh: '#25834F',
+  aging: '#C7680A',
+  stale: '#B63736',
+  warm: '#AB352E',
+  cold: '#185F9D',
+  rating: '#996000',
+  prepWeek: '#2865CA',
+  prepUnknown: '#818B95',
+  trail: '#B82753',
+  error: '#8D2543',
+} as const;

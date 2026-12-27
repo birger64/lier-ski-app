@@ -1,0 +1,50 @@
+import { appConfig } from './config';
+
+export type Site = {
+  id: number;
+  name: string;
+  displayOrder: number;
+  showTrailStatus: boolean;
+  prepSiteId: number | null;
+  showWeather: boolean;
+  showWebcam: boolean;
+};
+export type Stage = { stageId: number; siteId: number; stageName: string; gpxPath: string | null };
+export type Detail = {
+  id: number;
+  siteId: number;
+  strekning: string;
+  distance: number;
+  elevationGain: number;
+  gpxPath: string | null;
+};
+export type Log = {
+  logId?: number;
+  conditionId?: number;
+  stageId: number;
+  isOpen: boolean;
+  prepDate: string;
+  description: string;
+  lastUpdated: string;
+};
+export type News = { id: number; updateTime: string; latestNews: string };
+
+export const sitesPath = `/api/channels/${appConfig.channelKey}/sites`;
+export function trailAreas(sites: Site[]) {
+  return sites
+    .filter((site) => site.showTrailStatus && site.prepSiteId != null)
+    .sort((a, b) => a.displayOrder - b.displayOrder);
+}
+export function areaStages(stages: Stage[], area: Site) {
+  return stages.filter((stage) => stage.siteId === area.prepSiteId);
+}
+export function list<T>(value: unknown): T[] {
+  if (!Array.isArray(value)) throw new Error('Uventet svar fra Preppa.');
+  return value;
+}
+export function displayDate(value: string) {
+  const date = new Date(value.length === 10 ? value + 'T12:00:00' : value);
+  return Number.isFinite(date.getTime())
+    ? date.toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', year: 'numeric' })
+    : 'Ukjent dato';
+}

@@ -1,0 +1,241 @@
+import { Link, Stack, useLocalSearchParams } from 'expo-router';
+import { useRef, useState } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useChannel } from './channel';
+import type { Site } from './data';
+import { humidity, measuredAt, temperature, useCamera, useWeather, type Picture } from './observations';
+import { Action, Freshness, Page, s } from './ui';
+import { colors } from './theme';
+
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { ObservationCard } from './ObservationCard';
+import { SnowDepthSection } from './SnowDepthSection';
+import { WeatherChart } from './WeatherChart';
+
+// The SnowDepths collection represents the single sensor at Martinsløkka.
+const MARTINSLOKKA_SENSOR_SITE = 2;
+
+type Feature = 'showWebcam' | 'showWeather';
+function CameraImage({ url, name, full = false }: { url: string; name: string; full?: boolean }) {
+  const [error, setError] = useState(false);
+  if (error) return <Action label="Bildet kunne ikke lastes. Prøv igjen" onPress={() => setError(false)} />;
+  return (
+    <Image
+      accessibilityLabel={'Webkamera ved ' + name}
+      source={{ uri: url }}
+      resizeMode={full ? 'contain' : 'cover'}
+      onError={() => setError(true)}
+      style={full ? { flex: 1, width: '100%' } : { width: '100%', aspectRatio: 16 / 9, borderRadius: 8 }}
+    />
+  );
+}
+function CameraRow({ site }: { site: Site }) {
+  const data = useCamera(site.id);
+  const photo = data.data?.[0];
+  return (
+    <ObservationCard timestamp={photo?.modifiedDate}>
+      <Text style={s.name}>{site.name}</Text>
+      {photo && (
+        <>
+          <Link href={`/kamera/${site.id}`} asChild>
+            <Pressable accessibilityLabel={'Åpne bilder fra ' + site.name}>
+              <CameraImage key={photo.href} url={photo.href} name={site.name} />
+            </Pressable>
+          </Link>
+          <Text style={s.meta}>Bildet er fra {measuredAt(photo.modifiedDate)}</Text>
+        </>
+      )}
+      {data.data?.length === 0 && <Text style={s.meta}>Ingen kamerabilder.</Text>}
+      {(!data.data || data.cached) && <Freshness resource={data} />}
+    </ObservationCard>
+  );
+}
+function WeatherRow({ site }: { site: Site }) {
+  const data = useWeather(site.id);
+  const row = data.data?.[0];
+  return (
+    <ObservationCard timestamp={row?.time}>
+      <Link href={`/vaer/${site.id}`} asChild>
+        <Pressable
+          accessibilityHint="Åpner temperatur- og fuktighetskurvene"
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
+        >
+          <View style={{ flex: 1, gap: 5 }}>
+            <Text style={[s.name, { fontSize: 22 }]}>{site.name}</Text>
+            {row && (
+              <>
+                <Text
+                  style={{
+                    fontSize: 34,
+                    fontWeight: '700',
+                    fontVariant: ['tabular-nums'],
+                    color:
+                      row.temperature == null || row.temperature === 0
+                        ? colors.text
+                        : row.temperature > 0
+                          ? colors.warm
+                          : colors.cold,
+                  }}
+                >
+                  {temperature(row)}
+                </Text>
+                <Text style={s.body}>{humidity(row)}</Text>
+                <Text style={s.meta}>Målt {measuredAt(row.time)}</Text>
+              </>
+            )}
+            {data.data?.length === 0 && <Text style={s.meta}>Ingen målinger.</Text>}
+          </View>
+          <Ionicons name="chevron-forward" size={23} color={colors.muted} accessible={false} />
+        </Pressable>
+      </Link>
+      {(!data.data || data.cached) && <Freshness resource={data} />}
+    </ObservationCard>
+  );
+}
+export function Stations({ feature }: { feature: Feature }) {
+  const channel = useChannel();
+  const sites = (channel.data ?? [])
+    .filter((site) => site[feature])
+    .sort((a, b) => a.displayOrder - b.displayOrder);
+  return (
+    <Page>
+      {sites.map((site) =>
+        feature === 'showWebcam' ? (
+          <CameraRow key={site.id} site={site} />
+        ) : (
+          <WeatherRow key={site.id} site={site} />
+        ),
+      )}
+      {feature === 'showWeather' && sites.some((site) => site.id === MARTINSLOKKA_SENSOR_SITE) && (
+        <SnowDepthSection />
+      )}
+      {channel.data && !sites.length && (
+        <Text style={s.body}>
+          {feature === 'showWebcam' ? 'Ingen webkameraer er publisert.' : 'Ingen værstasjoner er publisert.'}
+        </Text>
+      )}
+      {(!channel.data || channel.cached) && <Freshness resource={channel} />}
+      {channel.data && <Action label="Oppdater" onPress={channel.retry} />}
+    </Page>
+  );
+}
+function FullCamera({ site }: { site: Site }) {
+  const resource = useCamera(site.id);
+  return (
+    <View style={[s.page, { padding: 12, gap: 8 }]}>
+      {!!resource.data?.length && <CameraGallery name={site.name} photos={resource.data.slice(0, 10)} />}
+      {resource.data?.length === 0 && <Text style={s.body}>Ingen kamerabilder.</Text>}
+      {(!resource.data || resource.cached) && <Freshness resource={resource} />}
+    </View>
+  );
+}
+
+function CameraGallery({ name, photos }: { name: string; photos: Picture[] }) {
+  const pager = useRef<ScrollView>(null);
+  const [width, setWidth] = useState(0);
+  const [index, setIndex] = useState(0);
+  const photo = photos[index];
+
+  function arrow(step: -1 | 1) {
+    const target = index + step;
+    const disabled = !photos[target] || !width;
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={step < 0 ? 'Nyere bilde' : 'Eldre bilde'}
+        accessibilityState={{ disabled }}
+        disabled={disabled}
+        onPress={() => pager.current?.scrollTo({ x: target * width, animated: true })}
+        style={({ pressed }) => [
+          gallery.arrow,
+          { backgroundColor: disabled ? colors.subtle : pressed ? colors.primary : colors.accent },
+        ]}
+      >
+        <Ionicons
+          name={step < 0 ? 'chevron-back' : 'chevron-forward'}
+          size={28}
+          color={disabled ? colors.muted : colors.onPrimary}
+          accessible={false}
+        />
+      </Pressable>
+    );
+  }
+
+  return (
+    <>
+      <View style={{ flex: 1 }} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+        {width > 0 && (
+          <ScrollView
+            ref={pager}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            scrollEventThrottle={16}
+            onContentSizeChange={() => pager.current?.scrollTo({ x: index * width, animated: false })}
+            onScroll={({ nativeEvent }) => {
+              const page = Math.round(nativeEvent.contentOffset.x / width);
+              if (photos[page]) setIndex(page);
+            }}
+          >
+            {photos.map((item, position) => (
+              <View
+                key={item.href}
+                style={{ width, height: '100%', justifyContent: 'center' }}
+                aria-hidden={position !== index}
+              >
+                {Math.abs(position - index) <= 1 && (
+                  <CameraImage full url={item.href} name={name} />
+                )}
+              </View>
+            ))}
+          </ScrollView>
+        )}
+      </View>
+      <View style={gallery.controls}>
+        {photos.length > 1 && arrow(-1)}
+        <View style={{ flex: 1, gap: 4 }} accessibilityLiveRegion="polite" accessible>
+          <Text style={[s.name, gallery.center]}>Bilde {index + 1} av {photos.length}</Text>
+          <Text style={[s.meta, gallery.center]}>{measuredAt(photo.modifiedDate)}</Text>
+        </View>
+        {photos.length > 1 && arrow(1)}
+      </View>
+    </>
+  );
+}
+
+const gallery = StyleSheet.create({
+  controls: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  arrow: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  center: { textAlign: 'center' },
+});
+
+function History({ site }: { site: Site }) {
+  const resource = useWeather(site.id);
+  return (
+    <Page>
+      {resource.data && <WeatherChart readings={resource.data} />}
+      <Freshness resource={resource} />
+    </Page>
+  );
+}
+export function StationDetail({ feature }: { feature: Feature }) {
+  const channel = useChannel();
+  const { site: id } = useLocalSearchParams<{ site: string }>();
+  const site = channel.data?.find((row) => String(row.id) === id && row[feature]);
+  if (!site)
+    return (
+      <Page>
+        {channel.data ? (
+          <Text style={s.body}>Stedet er ikke tilgjengelig.</Text>
+        ) : (
+          <Freshness resource={channel} />
+        )}
+      </Page>
+    );
+  return (
+    <>
+      <Stack.Screen options={{ title: site.name }} />
+      {feature === 'showWebcam' ? <FullCamera key={site.id} site={site} /> : <History site={site} />}
+    </>
+  );
+}

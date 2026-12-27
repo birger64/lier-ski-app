@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "Lier Ski Utvikling",
+    "slug": "lier-ski-app",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "bundleIdentifier": "com.ovensen.lierski.development",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "Kobler til utviklingsserveren på Mac-en din for å laste Lier Ski under utvikling."
+      }
+    },
+    "android": {
+      "package": "com.ovensen.lierski.development",
+      "adaptiveIcon": {
+        "backgroundColor": "#F4F7FA",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "@maplibre/maplibre-react-native",
+      "expo-router"
+    ],
+    "scheme": "lierski-dev"
+  }
+}
