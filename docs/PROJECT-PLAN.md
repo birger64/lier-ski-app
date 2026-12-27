@@ -24,12 +24,13 @@ Lier-ski is a focused app for a small curated set of sites in Lier. A future Pre
 
 The channel, grooming, detail, GPX and cache steps are implemented. Browser checks cover both published areas, unavailable geometry, cached GPX and an authoritative empty channel.
 
+Sponsor banners use the channel ads endpoint with `home-banner` above webcams, `weather-banner` above weather stations and `trail-banner` below the area selector. Label banners “Annonse” and hide empty placements. No personal ad tracking.
+
 ## Following work
 
 - Weather/history: `/api/WeatherData/{siteId}?hours=48`; distinguish old readings from current conditions.
 - Webcam images: `/api/WebCamPictures/{siteId}`; resolve hrefs against the configured origin.
 - Snow history: confirm the deployed contract; older API defaulted to site 2.
-- Sponsor banners: `/api/channels/lier-ski/ads?placement=...` with optional site context. Show a clear Annonse label and an inappropriate-ad reporting action. Hide empty placements. No personal ad tracking.
 - Remember selected sites and ensure touch targets/large-text layouts remain usable outdoors.
 
 ## Before release

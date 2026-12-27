@@ -21,6 +21,8 @@ export type Detail = {
 export type Log = {
   logId?: number;
   conditionId?: number;
+  canClassic?: boolean;
+  canSkate?: boolean;
   stageId: number;
   isOpen: boolean;
   prepDate: string;

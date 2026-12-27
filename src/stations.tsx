@@ -8,6 +8,7 @@ import { Action, Freshness, Page, s } from './ui';
 import { colors } from './theme';
 
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { SponsorBanner } from './SponsorBanner';
 import { ObservationCard } from './ObservationCard';
 import { SnowDepthSection } from './SnowDepthSection';
 import { WeatherChart } from './WeatherChart';
@@ -99,6 +100,7 @@ export function Stations({ feature }: { feature: Feature }) {
     .sort((a, b) => a.displayOrder - b.displayOrder);
   return (
     <Page>
+      <SponsorBanner placement={feature === 'showWebcam' ? 'home-banner' : 'weather-banner'} />
       {sites.map((site) =>
         feature === 'showWebcam' ? (
           <CameraRow key={site.id} site={site} />
@@ -215,6 +217,7 @@ function History({ site }: { site: Site }) {
     <Page>
       {resource.data && <WeatherChart readings={resource.data} />}
       <Freshness resource={resource} />
+      <SponsorBanner placement="weather-banner" />
     </Page>
   );
 }

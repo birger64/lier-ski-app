@@ -22,8 +22,10 @@ export function WeatherChart({ readings }: { readings: Reading[] }) {
   const temps = points.flatMap((p) =>
     p.temperature != null && Number.isFinite(p.temperature) ? [p.temperature] : [],
   );
-  const min = temps.length ? Math.min(0, Math.floor(Math.min(...temps) - 2)) : 0;
-  const max = temps.length ? Math.max(0, Math.ceil(Math.max(...temps) + 2)) : 1;
+  const lowest = temps.length ? Math.min(...temps) : undefined;
+  const highest = temps.length ? Math.max(...temps) : undefined;
+  const min = lowest != null ? Math.min(0, Math.floor(lowest - 2)) : 0;
+  const max = highest != null ? Math.max(0, Math.ceil(highest + 2)) : 1;
   const left = 42,
     right = width - 44,
     top = 25,
@@ -75,6 +77,12 @@ export function WeatherChart({ readings }: { readings: Reading[] }) {
       <Text accessibilityRole="header" style={s.name}>
         Siste døgn
       </Text>
+      {lowest != null && highest != null && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, rowGap: 4 }}>
+          <Text style={s.body}>Min. <Text style={s.name}>{number(lowest)} °C</Text></Text>
+          <Text style={s.body}>Maks. <Text style={s.name}>{number(highest)} °C</Text></Text>
+        </View>
+      )}
       {!points.length ? (
         <Text style={s.body}>
           Ingen målinger siste døgn.{readings[0] ? ' Siste måling: ' + measuredAt(readings[0].time) : ''}

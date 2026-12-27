@@ -1,5 +1,6 @@
 import { Link } from 'expo-router';
 import { Pressable, Text } from 'react-native';
+import { SponsorBanner } from '../../../src/SponsorBanner';
 import { useChannel } from '../../../src/channel';
 import { trailAreas } from '../../../src/data';
 import { Action, Freshness, Heading, Page, s } from '../../../src/ui';
@@ -21,6 +22,7 @@ export default function Home() {
       {sites.data && !areas.length && <Text style={s.body}>Ingen løypeområder er publisert.</Text>}
       <Freshness resource={sites} />
       {sites.data && !sites.cached && <Action label="Oppdater områder" onPress={sites.retry} />}
+      <SponsorBanner placement="trail-banner" />
     </Page>
   );
 }

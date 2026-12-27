@@ -6,8 +6,12 @@ const decodeNews = async (r: Response) =>
   list<News>(await r.json()).sort((a, b) => b.updateTime.localeCompare(a.updateTime));
 const decodeStages = async (r: Response) => list<Stage>(await r.json());
 
+export function usePrepLogs(area: Site) {
+  return useResource(`/api/PrepLog/${area.prepSiteId}`, decodeLogs);
+}
+
 export function useAreaData(area: Site) {
-  const logs = useResource(`/api/PrepLog/${area.prepSiteId}`, decodeLogs);
+  const logs = usePrepLogs(area);
   const news = useResource(`/api/PrepNews/${area.prepSiteId}`, decodeNews);
   const catalogue = useResource('/api/PrepStages', decodeStages);
   return { logs, news, catalogue };

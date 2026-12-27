@@ -3,6 +3,7 @@ import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Log, Stage } from './data';
+import { SkiStyles } from './SkiStyles';
 import { colors } from './theme';
 import { osloToday, prepLegend, trailStatus } from './trailStatus';
 import { s } from './ui';
@@ -67,9 +68,9 @@ export function TrailStatusList({ areaId, stages, logs, failed }: Props) {
                       {'★'.repeat(status.rating) + '☆'.repeat(5 - status.rating)}
                     </Text>
                   )}
+                  <SkiStyles log={log} />
                 </View>
                 {logs && <Text style={s.body}>{status.text}</Text>}
-                {!!log?.description?.trim() && <Text style={s.meta}>{log.description.trim()}</Text>}
               </View>
               <Ionicons name="chevron-forward" size={22} color={colors.accent} accessible={false} />
             </Pressable>
