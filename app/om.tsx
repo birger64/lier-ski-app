@@ -1,3 +1,4 @@
+import { AnalyticsSetting } from '../src/Analytics';
 import { Alert, Linking, Pressable, Text } from 'react-native';
 import { Heading, Page, s } from '../src/ui';
 
@@ -26,6 +27,7 @@ export default function About() {
           Utvikling: <Text style={[s.action, { textDecorationLine: 'underline' }]}>Birger Øvensen</Text>
         </Text>
       </Pressable>
+      <AnalyticsSetting />
       <Text style={s.meta}>
         © preppa.net / Birger Øvensen. Alle rettigheter forbeholdt. Kopiering og viderebruk av innhold
         er ikke tillatt uten samtykke.

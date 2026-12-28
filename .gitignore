@@ -39,3 +39,9 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+lierski_private_key.pepk
+signing
+
+# Local Firebase client configuration from the existing apps
+/firebase/GoogleService-Info.plist
+/firebase/google-services.json

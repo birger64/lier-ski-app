@@ -74,3 +74,11 @@ The inherited Expo SDK 54 / React Native 0.81 toolchain was used for compatibili
 ## Repository
 
 This is an independent local Git repository. No remote is configured and no store release is configured. Preserve production identities when preparing eventual updates: iOS `com.ovensen.lierski`, Android `com.ovensen.lierski2`; verify these against the store records and signing credentials first.
+
+## Firebase Analytics
+
+The existing iOS and Android app registrations belong to Firebase project `lier-ski-web-and-apps` (118501353839). Its [Google Analytics link](https://analytics.google.com/analytics/web/#/a11333632p218074297/admin/firebaselinking) points to **Lier-Ski Web and Apps**, GA4 property **218074297**. The property link is managed in Analytics Admin. Production configuration validates both Firebase app IDs locally.
+
+Development builds and web previews omit native Analytics. For production, use a separate checkout with fresh native directories so the development project and signing settings remain intact. Copy the existing iPhone project's `GoogleService-Info.plist` and Android project's `app/google-services.json` into the local `firebase/` directory. Both files are Git-ignored. Set `APP_VARIANT=production` for Expo prebuild and bundling. The variant configures the store identities and Firebase only. Release version numbers and signing still need separate setup.
+
+Analytics collection defaults to off. The first production launch asks for consent, which can be changed under **Om appen**. Screen events use fixed names without URLs, station names or route IDs. Automatic screen reporting and advertising ID collection are disabled. Before publishing, verify the consent flow and both app streams in GA4 DebugView, and review the store privacy disclosures.
