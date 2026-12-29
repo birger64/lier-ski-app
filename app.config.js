@@ -1,7 +1,36 @@
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const plist = require('@expo/plist').default;
-const { withPodfile } = require('expo/config-plugins');
+const { withAppBuildGradle, withPodfile, withXcodeProject } = require('expo/config-plugins');
+
+// Android Studio supplies the selected upload key when generating a signed bundle.
+// Without it, a release must stay unsigned, never signed with Expo's debug key.
+function withReleaseSigning(config) {
+  return withAppBuildGradle(config, (mod) => {
+    const release = /(buildTypes\s*\{[\s\S]*?\brelease\s*\{)([\s\S]*?)(\n        \})/;
+    const source = mod.modResults.contents;
+    const body = source.match(release)?.[2];
+    if (!body) throw new Error('Check the Android release template before building.');
+    const unsigned = body.replace(/^ +signingConfig signingConfigs\.debug\s*$/m, '');
+    if (/signingConfig/.test(unsigned)) throw new Error('Unexpected release signing configuration.');
+    mod.modResults.contents = source.replace(release, (_, start, _body, end) => start + unsigned + end);
+    return mod;
+  });
+}
+
+// Keep Xcode's General tab in sync with the values Expo writes to Info.plist.
+function withReleaseVersion(config) {
+  return withXcodeProject(config, (mod) => {
+    for (const entry of Object.values(mod.modResults.pbxXCBuildConfigurationSection())) {
+      const settings = entry.buildSettings;
+      if (settings?.INFOPLIST_FILE) {
+        settings.MARKETING_VERSION = config.version;
+        settings.CURRENT_PROJECT_VERSION = config.ios.buildNumber;
+      }
+    }
+    return mod;
+  });
+}
 
 function withAnalyticsPods(config) {
   return withPodfile(config, (mod) => {
@@ -32,27 +61,43 @@ function verifyFirebase({ ios, android }) {
 }
 
 module.exports = ({ config }) => {
-  if (process.env.APP_VARIANT !== 'production') return config;
+  if (process.env.APP_VARIANT !== 'production' && !require('./package.json').lierProduction) return config;
   const production = {
     ...config,
     name: 'Lier Ski',
+    version: '4.0.0',
     scheme: 'lierski',
     ios: {
       ...config.ios,
+      buildNumber: '14',
+      appleTeamId: '6DHWAYNAB8',
+      infoPlist: { CFBundleDevelopmentRegion: 'nb' },
       bundleIdentifier: 'com.ovensen.lierski',
       googleServicesFile: './firebase/GoogleService-Info.plist',
     },
     android: {
       ...config.android,
+      versionCode: 14,
       package: 'com.ovensen.lierski2',
       googleServicesFile: './firebase/google-services.json',
-      blockedPermissions: ['com.google.android.gms.permission.AD_ID'],
+      blockedPermissions: [
+        'com.google.android.gms.permission.AD_ID',
+        'android.permission.ACCESS_ADSERVICES_AD_ID',
+        'android.permission.ACCESS_ADSERVICES_ATTRIBUTION',
+        'android.permission.ACCESS_COARSE_LOCATION',
+        'android.permission.ACCESS_FINE_LOCATION',
+        'android.permission.SYSTEM_ALERT_WINDOW',
+        'android.permission.READ_EXTERNAL_STORAGE',
+        'android.permission.WRITE_EXTERNAL_STORAGE',
+      ],
     },
     plugins: [
       ...config.plugins,
       '@react-native-firebase/app',
       ['expo-build-properties', { ios: { useFrameworks: 'static' } }],
       withAnalyticsPods,
+      withReleaseSigning,
+      withReleaseVersion,
     ],
   };
   verifyFirebase(production);

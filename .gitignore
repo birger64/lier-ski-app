@@ -45,3 +45,6 @@ signing
 # Local Firebase client configuration from the existing apps
 /firebase/GoogleService-Info.plist
 /firebase/google-services.json
+
+# Isolated local release workspaces
+/.production/

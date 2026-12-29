@@ -19,6 +19,7 @@
     "expo-linking": "~8.0.12",
     "expo-router": "~6.0.24",
     "expo-status-bar": "~3.0.9",
+    "expo-system-ui": "~6.0.9",
     "fast-xml-parser": "^5.12.1",
     "maplibre-gl": "^5",
     "react": "19.1.0",
@@ -36,6 +37,7 @@
     "typescript": "~5.9.2"
   },
   "scripts": {
+    "production:prepare": "node scripts/prepare-production.js",
     "start": "expo start --dev-client --lan",
     "android": "expo run:android",
     "ios": "expo run:ios",

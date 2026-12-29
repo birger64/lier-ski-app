@@ -71,14 +71,14 @@ Tests use the real GPX snapshot under `tests/fixtures`; the app fetches live dat
 
 The inherited Expo SDK 54 / React Native 0.81 toolchain was used for compatibility with the original Mac setup. Upgrade to a supported current SDK before production and retest maps on both platforms. The older SDK has unresolved transitive dependency audit findings; do not use forced upgrades blindly.
 
-## Repository
+## Production builds
 
-This is an independent local Git repository. No remote is configured and no store release is configured. Preserve production identities when preparing eventual updates: iOS `com.ovensen.lierski`, Android `com.ovensen.lierski2`; verify these against the store records and signing credentials first.
+Run `npm run production:prepare` from this checkout. It creates a fresh, Git-ignored copy under `.production/` for Xcode and Android Studio. It leaves the development projects and signing files untouched. Follow [the release checklist](docs/RELEASE.md) before signing or uploading.
 
 ## Firebase Analytics
 
 The existing iOS and Android app registrations belong to Firebase project `lier-ski-web-and-apps` (118501353839). Its [Google Analytics link](https://analytics.google.com/analytics/web/#/a11333632p218074297/admin/firebaselinking) points to **Lier-Ski Web and Apps**, GA4 property **218074297**. The property link is managed in Analytics Admin. Production configuration validates both Firebase app IDs locally.
 
-Development builds and web previews omit native Analytics. For production, use a separate checkout with fresh native directories so the development project and signing settings remain intact. Copy the existing iPhone project's `GoogleService-Info.plist` and Android project's `app/google-services.json` into the local `firebase/` directory. Both files are Git-ignored. Set `APP_VARIANT=production` for Expo prebuild and bundling. The variant configures the store identities and Firebase only. Release version numbers and signing still need separate setup.
+Development builds and web previews omit native Analytics. On a fresh checkout, copy the existing iPhone project's `GoogleService-Info.plist` and Android project's `app/google-services.json` into the local `firebase/` directory. Both files are Git-ignored. The preparation command copies both into the isolated production workspace.
 
 Analytics collection defaults to off. The first production launch asks for consent, which can be changed under **Om appen**. Screen events use fixed names without URLs, station names or route IDs. Automatic screen reporting and advertising ID collection are disabled. Before publishing, verify the consent flow and both app streams in GA4 DebugView, and review the store privacy disclosures.
