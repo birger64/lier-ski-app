@@ -33,6 +33,9 @@ export type Log = {
 export type News = { id: number; updateTime: string; latestNews: string };
 
 export const sitesPath = `/api/channels/${appConfig.channelKey}/sites`;
+export function visibleStation(sites: Site[], id: string, feature: 'showWeather' | 'showWebcam') {
+  return sites.find((row) => String(row.id) === id && row[feature]);
+}
 export function trailAreas(sites: Site[]) {
   return sites
     .filter((site) => site.showTrailStatus && site.prepSiteId != null)

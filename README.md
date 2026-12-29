@@ -4,7 +4,7 @@ New shared iOS/Android app for the curated Lier-ski sites, backed by Preppa.
 
 ## Current state
 
-The three tabs show channel-enabled webcams, weather measurements and trail reports. Tap a camera for the full image or a weather station for measurement history. Each tab keeps its navigation stack. A fresh launch opens the most recently used tab, defaulting to Webkamera.
+The three tabs show channel-enabled webcams, weather measurements and trail reports. Tap a camera for the full image or a weather station for measurement history and a forecast card. Tap the card to open the next 24 hours in Oslo time. Preppa supplies MET forecasts via `/api/WeatherForecast/{siteId}`. A 204 response hides the card. [MET weather icons](https://github.com/metno/weathericons) and their MIT license are stored in `assets/met`. Each tab keeps its navigation stack. A fresh launch opens the most recently used tab, defaulting to Webkamera.
 
 Channel membership, trail data and parsed GPX geometry are saved after successful requests. On connection failures the app labels saved data with its fetch time. Empty successful responses replace previous entries. Background map tiles require a network connection.
 

@@ -2,7 +2,7 @@ import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useChannel } from './channel';
-import type { Site } from './data';
+import { visibleStation, type Site } from './data';
 import { humidity, measuredAt, temperature, useCamera, useWeather, type Picture } from './observations';
 import { Action, Freshness, Page, s } from './ui';
 import { colors } from './theme';
@@ -11,6 +11,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { SponsorBanner } from './SponsorBanner';
 import { ObservationCard } from './ObservationCard';
 import { SnowDepthSection } from './SnowDepthSection';
+import { Forecast } from './Forecast';
 import { WeatherChart } from './WeatherChart';
 
 // The SnowDepths collection represents the single sensor at Martinsløkka.
@@ -58,7 +59,7 @@ function WeatherRow({ site }: { site: Site }) {
     <ObservationCard timestamp={row?.time}>
       <Link href={`/vaer/${site.id}`} asChild>
         <Pressable
-          accessibilityHint="Åpner temperatur- og fuktighetskurvene"
+          accessibilityHint="Åpner målehistorikk og værvarsel"
           style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
         >
           <View style={{ flex: 1, gap: 5 }}>
@@ -214,16 +215,17 @@ function History({ site }: { site: Site }) {
   const resource = useWeather(site.id);
   return (
     <Page refresh={[resource.retry]}>
+      <SponsorBanner placement="weather-banner" />
       {resource.data && <WeatherChart readings={resource.data} />}
       <Freshness resource={resource} />
-      <SponsorBanner placement="weather-banner" />
+      <Forecast site={site} />
     </Page>
   );
 }
-export function StationDetail({ feature }: { feature: Feature }) {
+export function StationDetail({ feature, forecast }: { feature: Feature; forecast?: boolean }) {
   const channel = useChannel();
   const { site: id } = useLocalSearchParams<{ site: string }>();
-  const site = channel.data?.find((row) => String(row.id) === id && row[feature]);
+  const site = visibleStation(channel.data ?? [], id, feature);
   if (!site)
     return (
       <Page>
@@ -234,6 +236,7 @@ export function StationDetail({ feature }: { feature: Feature }) {
         )}
       </Page>
     );
+  if (forecast && feature === 'showWeather') return <Forecast site={site} expanded />;
   return (
     <>
       <Stack.Screen options={{ title: site.name }} />

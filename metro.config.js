@@ -4,7 +4,7 @@ const config = getDefaultConfig(__dirname);
 if (!require('./package.json').lierProduction) {
   config.resolver.blockList.push(/[/\\]\.production[/\\]/);
 }
-const upstreamPaths = /^(?:\/api\/channels\/lier-ski\/sites|\/api\/SnowDepths|\/api\/WeatherData\/[1-9]\d*\?hours=48|\/api\/WebCamPictures\/[1-9]\d*|\/api\/PrepStages(?:\/[1-9]\d*)?|\/api\/(?:PrepLog|PrepNews)\/[1-9]\d*|\/map\/[\w.%~-]+\.gpx)$/iu;
+const upstreamPaths = /^(?:\/api\/channels\/lier-ski\/sites|\/api\/SnowDepths|\/api\/WeatherData\/[1-9]\d*\?hours=48|\/api\/(?:WebCamPictures|WeatherForecast)\/[1-9]\d*|\/api\/PrepStages(?:\/[1-9]\d*)?|\/api\/(?:PrepLog|PrepNews)\/[1-9]\d*|\/map\/[\w.%~-]+\.gpx)$/iu;
 const bannerPath = /^\/api\/channels\/lier-ski\/ads\?placement=(?:home|weather|trail)-banner$/u;
 // Development-only proxy for Preppa's API, which currently has no browser CORS header.
 config.server = {
