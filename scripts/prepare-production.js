@@ -40,5 +40,6 @@ assert.ok(project.includes('MARKETING_VERSION = ' + release.version + ';'));
 const info = require('@expo/plist').default.parse(read('ios/LierSki/Info.plist'));
 assert.equal(info.CFBundleVersion, release.ios.buildNumber);
 assert.equal(info.CFBundleShortVersionString, release.version);
+assert.ok(info.NSLocationWhenInUseUsageDescription?.trim(), 'Missing iOS location purpose string (ITMS-90683)');
 console.log('Android Studio:', join(cwd, 'android'));
 console.log('Run pod install in', join(cwd, 'ios'), 'then open LierSki.xcworkspace');

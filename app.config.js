@@ -69,9 +69,13 @@ module.exports = ({ config }) => {
     scheme: 'lierski',
     ios: {
       ...config.ios,
-      buildNumber: '14',
+      buildNumber: '15',
       appleTeamId: '6DHWAYNAB8',
-      infoPlist: { CFBundleDevelopmentRegion: 'nb' },
+      infoPlist: {
+        CFBundleDevelopmentRegion: 'nb',
+        NSLocationWhenInUseUsageDescription:
+          'Kartbiblioteket støtter visning av posisjonen din i løypekartet. Denne versjonen av Lier Ski bruker ikke posisjonen din.',
+      },
       bundleIdentifier: 'com.ovensen.lierski',
       googleServicesFile: './firebase/GoogleService-Info.plist',
     },

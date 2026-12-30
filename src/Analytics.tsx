@@ -6,7 +6,8 @@ import { analyticsScreen } from './analyticsScreens';
 import { s } from './ui';
 
 const key = 'lier:analytics-consent';
-const explanation = 'Kan vi bruke Google Analytics til å se hvilke skjermer som brukes og hvor ofte? Google mottar bruksdata, enhetsinformasjon og en appidentifikator. Du kan endre valget under «Om appen».';
+const explanation = 'Med ditt samtykke bruker vi Google Analytics for å se hvor mange som bruker appen og hvilke funksjoner som er mest populære. Google mottar bruksdata, enhetsinformasjon og en appidentifikator.';
+const consentMessage = `${explanation}\n\nDu kan når som helst endre valget under «Om appen».`;
 const Consent = createContext<{ enabled: boolean; busy: boolean; change: (value: boolean) => void } | null>(null);
 
 // Development binaries and the browser have no native Firebase registration.
@@ -46,9 +47,9 @@ export function AnalyticsProvider({ children }: PropsWithChildren) {
       setEnabled(saved === 'true');
       if (saved === null && !prompted.current) {
         prompted.current = true;
-        Alert.alert('Del bruksstatistikk?', explanation, [
+        Alert.alert('Vil du hjelpe oss å forbedre Lier-ski?', consentMessage, [
           { text: 'Nei takk', onPress: () => change(false) },
-          { text: 'Tillat', onPress: () => change(true) },
+          { text: 'Ja, gjerne', onPress: () => change(true) },
         ]);
       }
     }).catch(() => {
