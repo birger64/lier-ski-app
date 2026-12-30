@@ -45,5 +45,6 @@ Velg **Build → Generate Signed Bundle / APK → Android App Bundle**, deretter
 
 - Følg [prosjektplanen](PROJECT-PLAN.md) for SDK-oppgradering og avhengigheter.
 - Test oppgradering fra butikkversjonene på fysiske enheter via TestFlight og intern testing. Kontroller kart, bilder, vær, løypestatus, oppdatering, frakoblet bruk og stor tekst.
+- Åpne «Om appen» og trykk «Tilbake» minst tre ganger på rad fra hver fane i TestFlight. Kontroller at ett trykk alltid tar deg tilbake til samme fane.
 - Test begge samtykkevalg og endring under Om appen. Bekreft skjermhendelser i Firebase DebugView med samtykke og at nye hendelser stopper etter tilbaketrekking.
 - Kontroller personvernerklæring, annonser, butikkopplysninger, skjermbilder og versjonsnotater før innsending.

@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Stack, router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import { colors } from './theme';
 
 export const tabPaths = ['/kamera', '/vaer', '/loyper'] as const;
@@ -20,6 +20,23 @@ export const headerOptions = {
   headerBackTitle: 'Tilbake',
   contentStyle: { backgroundColor: colors.background },
 };
+export function AboutBackButton() {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Tilbake"
+      style={{ minHeight: 44, minWidth: 44, flexDirection: 'row', alignItems: 'center' }}
+      onPress={() => {
+        if (router.canGoBack()) router.back();
+        else router.replace('/');
+      }}
+    >
+      <Ionicons name="chevron-back" size={24} color={colors.onPrimary} />
+      <Text style={{ color: colors.onPrimary, fontSize: 17 }}>Tilbake</Text>
+    </Pressable>
+  );
+}
+
 export function SectionStack({ title, home = 'index' }: { title: string; home?: string }) {
   return (
     <Stack screenOptions={{ ...headerOptions, title }}>
@@ -31,7 +48,7 @@ export function SectionStack({ title, home = 'index' }: { title: string; home?: 
               accessibilityRole="button"
               accessibilityLabel="Om appen"
               style={{ padding: 10 }}
-              onPress={() => router.push('/om')}
+              onPress={() => router.navigate('/om')}
             >
               <Ionicons name="information-circle-outline" size={24} color={colors.onPrimary} />
             </Pressable>
