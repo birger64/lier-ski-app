@@ -1,7 +1,18 @@
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const plist = require('@expo/plist').default;
-const { withAppBuildGradle, withPodfile, withXcodeProject } = require('expo/config-plugins');
+const { withAppBuildGradle, withGradleProperties, withPodfile, withXcodeProject } = require('expo/config-plugins');
+
+// Reusing the Android Studio daemon for debug and release exhausted 512 MiB.
+function withReleaseGradleMemory(config) {
+  return withGradleProperties(config, (mod) => {
+    const args = mod.modResults.find(item => item.type === 'property' && item.key === 'org.gradle.jvmargs');
+    if (args) {
+      args.value = args.value.replace(/-XX:MaxMetaspaceSize=512m\b/, '-XX:MaxMetaspaceSize=1024m');
+    }
+    return mod;
+  });
+}
 
 // Android Studio supplies the selected upload key when generating a signed bundle.
 // Without it, a release must stay unsigned, never signed with Expo's debug key.
@@ -106,6 +117,7 @@ module.exports = ({ config }) => {
         },
       }],
       withAnalyticsPods,
+      withReleaseGradleMemory,
       withReleaseSigning,
       withReleaseVersion,
     ],
