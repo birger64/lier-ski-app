@@ -94,7 +94,13 @@ module.exports = ({ config }) => {
     plugins: [
       ...config.plugins,
       '@react-native-firebase/app',
-      ['expo-build-properties', { ios: { useFrameworks: 'static' } }],
+      ['expo-build-properties', {
+        ios: {
+          useFrameworks: 'static',
+          // Both Firebase bridges import non-modular React headers on Expo SDK 54.
+          forceStaticLinking: ['RNFBApp', 'RNFBAnalytics'],
+        },
+      }],
       withAnalyticsPods,
       withReleaseSigning,
       withReleaseVersion,
