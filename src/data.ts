@@ -33,6 +33,19 @@ export type Log = {
 export type News = { id: number; updateTime: string; latestNews: string };
 
 export const sitesPath = `/api/channels/${appConfig.channelKey}/sites`;
+export function withDebugArea(sites: Site[]): Site[] {
+  if (sites.some((site) => site.id === 9 || (site.showTrailStatus && site.prepSiteId === 9))) return sites;
+  return [...sites, {
+    id: 9,
+    name: 'Vestmarka',
+    displayOrder: Number.MAX_SAFE_INTEGER,
+    showTrailStatus: true,
+    prepSiteId: 9,
+    showWeather: false,
+    showWebcam: false,
+  }];
+}
+
 export function visibleStation(sites: Site[], id: string, feature: 'showWeather' | 'showWebcam') {
   return sites.find((row) => String(row.id) === id && row[feature]);
 }

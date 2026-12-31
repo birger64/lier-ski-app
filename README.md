@@ -12,6 +12,8 @@ When the app becomes active, mounted data sources refresh if their last successf
 
 ## Development
 
+In debug mode (`__DEV__`), the app adds Vestmarka (site 9) to Løypeområder for testing live trail reports. The cached channel list and release builds use only the areas supplied by the channel.
+
 ```sh
 npm ci
 npm start

@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { areaStages, trailAreas, visibleStation, type Site } from '../src/data';
+import { areaStages, trailAreas, visibleStation, withDebugArea, type Site } from '../src/data';
+
+test('debug mode adds Vestmarka once for trails only and leaves channel data intact', () => {
+  const sites: Site[] = [];
+  const debug = withDebugArea(sites);
+  assert.deepEqual(sites, []);
+  assert.deepEqual(trailAreas(debug).map(area => [area.id, area.prepSiteId]), [[9, 9]]);
+  assert.deepEqual(withDebugArea(debug), debug);
+  assert.equal(visibleStation(debug, '9', 'showWeather'), undefined);
+  assert.equal(visibleStation(debug, '9', 'showWebcam'), undefined);
+});
 
 test('a weather station linked to a prep site is not a selectable trail area unless enabled', () => {
   const site: Site = {
