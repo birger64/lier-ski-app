@@ -1,6 +1,8 @@
 import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ZoomableCamera } from './ZoomableCamera';
 import { useChannel } from './channel';
 import { visibleStation, type Site } from './data';
 import { humidity, measuredAt, temperature, useCamera, useWeather, type Picture } from './observations';
@@ -18,16 +20,16 @@ import { WeatherChart } from './WeatherChart';
 const MARTINSLOKKA_SENSOR_SITE = 2;
 
 type Feature = 'showWebcam' | 'showWeather';
-function CameraImage({ url, name, full = false }: { url: string; name: string; full?: boolean }) {
+function CameraImage({ url, name }: { url: string; name: string }) {
   const [error, setError] = useState(false);
   if (error) return <Action label="Bildet kunne ikke lastes. Prøv igjen" onPress={() => setError(false)} />;
   return (
     <Image
       accessibilityLabel={'Webkamera ved ' + name}
       source={{ uri: url }}
-      resizeMode={full ? 'contain' : 'cover'}
+      resizeMode="cover"
       onError={() => setError(true)}
-      style={full ? { flex: 1, width: '100%' } : { width: '100%', aspectRatio: 16 / 9, borderRadius: 8 }}
+      style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 8 }}
     />
   );
 }
@@ -124,19 +126,22 @@ export function Stations({ feature }: { feature: Feature }) {
 function FullCamera({ site }: { site: Site }) {
   const resource = useCamera(site.id);
   return (
-    <View style={[s.page, { padding: 12, gap: 8 }]}>
+    <SafeAreaView edges={['left', 'right']} style={[s.page, { padding: 12, gap: 8 }]}>
       {!!resource.data?.length && <CameraGallery key={resource.data.length} name={site.name} photos={resource.data.slice(0, 10)} />}
       {resource.data?.length === 0 && <Text style={s.body}>Ingen kamerabilder.</Text>}
       {(!resource.data || resource.cached) && <Freshness resource={resource} />}
-    </View>
+    </SafeAreaView>
   );
 }
 
 function CameraGallery({ name, photos }: { name: string; photos: Picture[] }) {
   const pager = useRef<ScrollView>(null);
-  const [width, setWidth] = useState(0);
+  const [frame, setFrame] = useState({ width: 0, height: 0 });
+  const { width, height } = frame;
+  const [lockedPhoto, setLockedPhoto] = useState<string>();
   const [index, setIndex] = useState(0);
   const photo = photos[index];
+  const locked = lockedPhoto === photo.href;
 
   function arrow(step: -1 | 1) {
     const target = index + step;
@@ -147,7 +152,10 @@ function CameraGallery({ name, photos }: { name: string; photos: Picture[] }) {
         accessibilityLabel={step < 0 ? 'Nyere bilde' : 'Eldre bilde'}
         accessibilityState={{ disabled }}
         disabled={disabled}
-        onPress={() => pager.current?.scrollTo({ x: target * width, animated: true })}
+        onPress={() => {
+          setLockedPhoto(undefined);
+          pager.current?.scrollTo({ x: target * width, animated: true });
+        }}
         style={({ pressed }) => [
           gallery.arrow,
           { backgroundColor: disabled ? colors.subtle : pressed ? colors.primary : colors.accent },
@@ -165,10 +173,18 @@ function CameraGallery({ name, photos }: { name: string; photos: Picture[] }) {
 
   return (
     <>
-      <View style={{ flex: 1 }} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
-        {width > 0 && (
+      <View style={{ flex: 1 }} onLayout={({ nativeEvent: { layout } }) => {
+        if (width !== layout.width || height !== layout.height) {
+          setLockedPhoto(undefined);
+          setFrame({ width: layout.width, height: layout.height });
+        }
+      }}>
+        {width > 0 && height > 0 && (
           <ScrollView
+            key={width}
             ref={pager}
+            scrollEnabled={!locked}
+            pinchGestureEnabled={false}
             horizontal
             pagingEnabled
             showsHorizontalScrollIndicator={false}
@@ -186,7 +202,16 @@ function CameraGallery({ name, photos }: { name: string; photos: Picture[] }) {
                 aria-hidden={position !== index}
               >
                 {Math.abs(position - index) <= 1 && (
-                  <CameraImage full url={item.href} name={name} />
+                  <ZoomableCamera
+                    key={height}
+                    active={position === index}
+                    url={item.href}
+                    name={name}
+                    frame={frame}
+                    onLock={(value) => {
+                      if (position === index) setLockedPhoto(value ? item.href : undefined);
+                    }}
+                  />
                 )}
               </View>
             ))}

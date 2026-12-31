@@ -3,7 +3,7 @@
     "name": "Lier Ski Utvikling",
     "slug": "lier-ski-app",
     "version": "0.1.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,

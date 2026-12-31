@@ -1,5 +1,6 @@
 import { AccessibilityInfo, Platform, RefreshControl, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useEffect, useState, type PropsWithChildren } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useChannel } from './channel';
 import { PageRefresh, type Refresh } from './useResource';
 import { colors } from './theme';
@@ -27,6 +28,7 @@ export function Page({
   refresh = [],
 }: PropsWithChildren<{ refresh?: Refresh[] | false }>) {
   const channel = useChannel();
+  const { left, right } = useSafeAreaInsets();
   // Rows and maps own their requests. Screen-level requests come from the route.
   const [nested] = useState(() => new Set<Refresh>());
   const [refreshing, setRefreshing] = useState(false);
@@ -52,7 +54,7 @@ export function Page({
   return (
     <PageRefresh.Provider value={nested}>
       <ScrollView
-        style={s.page}
+        style={[s.page, { marginLeft: left, marginRight: right }]}
         contentContainerStyle={s.content}
         refreshControl={refresh && Platform.OS !== 'web' ? (
           <RefreshControl
