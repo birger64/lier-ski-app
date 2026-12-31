@@ -45,12 +45,13 @@ export function TrailStatusList({ areaId, stages, logs, failed }: Props) {
     return { stage, log, status: trailStatus(log, today) };
   });
   const remaining = rows.filter((row) => row.status.group === 'other');
+  const hasOtherGroups = remaining.length < rows.length;
 
-  function group(items: typeof rows, title: string) {
+  function group(items: typeof rows, title?: string) {
     if (!items.length) return null;
     return (
       <>
-        <Text accessibilityRole="header" style={styles.heading}>{title}</Text>
+        {title && <Text accessibilityRole="header" style={styles.heading}>{title}</Text>}
         {items.map(({ stage, log, status }) => (
           <Link key={stage.stageId} href={`/area/${areaId}/${stage.stageId}`} asChild>
             <Pressable
@@ -86,10 +87,13 @@ export function TrailStatusList({ areaId, stages, logs, failed }: Props) {
       {group(rows.filter((row) => row.status.group === 'planned'), 'Prepareres i dag')}
       {group(rows.filter((row) => row.status.group === 'today'), 'Preparert i dag')}
       {group(rows.filter((row) => row.status.group === 'yesterday'), 'Preparert i går')}
-      {group(showAll ? remaining : remaining.slice(0, previewLimit), 'Øvrige strekninger')}
+      {group(
+        showAll ? remaining : remaining.slice(0, previewLimit),
+        hasOtherGroups ? 'Øvrige strekninger' : undefined,
+      )}
       {remaining.length > previewLimit && (
         <Toggle
-          label={showAll ? 'Vis færre' : `Vis alle ${remaining.length} øvrige strekninger`}
+          label={showAll ? 'Vis færre' : `Vis alle ${remaining.length} ${hasOtherGroups ? 'øvrige ' : ''}strekninger`}
           expanded={showAll}
           onPress={() => setShowAll(!showAll)}
         />
